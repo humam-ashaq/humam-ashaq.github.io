@@ -20,7 +20,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const formAlert = document.getElementById('form-alert');
   const filterBtns = document.querySelectorAll('.filter-btn');
   const projectCards = document.querySelectorAll('.project-card');
+  const certCards = document.querySelectorAll('.cert-card');
   const currentYearSpan = document.getElementById('current-year');
+  const projectModal = document.getElementById('project-modal');
+  const projectModalDialog = projectModal ? projectModal.querySelector('.project-modal-dialog') : null;
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalBackdrop = document.getElementById('modal-backdrop');
+  const modalContentBody = document.getElementById('modal-content-body');
+
+  let currentModalPid = null;
+  let currentModalCid = null;
+  let currentModalType = null;
+  let currentSlideIndex = 0;
 
   // Update current year dynamically
   if (currentYearSpan) {
@@ -77,6 +88,16 @@ document.addEventListener('DOMContentLoaded', () => {
       document.title = "Humam Asathin Haqqani | Portofolio Sarjana Terapan Teknik Informatika";
     } else {
       document.title = "Humam Asathin Haqqani | Applied Bachelor Portfolio";
+    }
+
+    // Re-render modal if currently open so bilingual fields update immediately
+    if (projectModal && projectModal.classList.contains('active')) {
+      if (currentModalType === 'project' && currentModalPid) {
+        const savedSlide = currentSlideIndex;
+        openProjectModal(currentModalPid, savedSlide);
+      } else if (currentModalType === 'cert' && currentModalCid) {
+        openCertModal(currentModalCid);
+      }
     }
   }
 
@@ -262,280 +283,542 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Project Detail Catalog Data for Modal Dialog (Clean Placeholders)
+  // Project Detail Catalog Data (ordered newest-first: p10 -> p9 -> p8 -> p7 -> p6 -> p5 -> p4 -> p3 -> p2 -> p1)
   const projectCatalog = {
-    p1: {
-      title: "Judul Proyek 1",
-      badge: "Kategori • Scope Proyek",
-      badgeClass: "badge-coral",
-      desc: "Deskripsi lengkap mengenai proyek ini, mencakup latar belakang permasalahan, arsitektur teknis yang dirancang, serta fungsionalitas dan solusi yang berhasil diimplementasikan.",
-      contributions: [
-        "Uraian peran dan tanggung jawab utama dalam merancang sistem atau antarmuka proyek.",
-        "Uraian implementasi fitur kunci, integrasi modul, dan pengujian fungsionalitas.",
-        "Uraian optimasi performa, pengelolaan basis data, atau integrasi API pihak ketiga.",
-        "Uraian kolaborasi tim, dokumentasi teknis, atau proses deployment sistem."
-      ],
-      tech: ["Teknologi 1", "Teknologi 2", "Teknologi 3", "Teknologi 4"],
+    p10: {
+      title: "NPT Mobile",
+      badge: {
+        id: "Freelance Pribadi",
+        en: "Personal Freelance"
+      },
+      badgeClass: "badge-blue",
+      desc: {
+        id: "SuperApps internal Wedding Organizer Nikahan Project Tegal (NPT) berbasis Flutter yang dirancang skalabel untuk terus dikembangkan. Versi saat ini mengintegrasikan modul Pembuat Invoice & Keuangan klien serta Digital Guestbook dalam satu aplikasi mobile.",
+        en: "An internal Flutter SuperApp for Nikahan Project Tegal (NPT) Wedding Organizer, architected for modular expansion. Currently integrates a Client Invoice & Finance manager alongside a Digital Guestbook in one unified mobile app."
+      },
+      contributions: {
+        id: [
+          "Merancang dan membangun arsitektur aplikasi mobile modular dari nol menggunakan Flutter agar siap menampung berbagai fitur internal Wedding Organizer di masa depan.",
+          "Membangun halaman awal SuperApps NPT Mobile v2.0.0 sebagai pusat navigasi terpadu untuk operasional Nikahan Project Tegal.",
+          "Mengembangkan penuh modul Invoice & Keuangan NPT guna mengelola data acara klien, perhitungan total biaya, serta status pelunasan (Lunas / Belum Lunas).",
+          "Mengembangkan penuh modul Digital Guestbook untuk manajemen daftar tamu, pencarian real-time, pencatatan jam check-in, jumlah rombongan, foto tamu, serta fitur cetak."
+        ],
+        en: [
+          "Architected and developed a modular Flutter mobile application from scratch, designed for future internal Wedding Organizer feature expansion.",
+          "Built the unified NPT Mobile v2.0.0 SuperApp launcher screen streamlining operations for Nikahan Project Tegal.",
+          "Implemented the NPT Invoice & Finance module handling client wedding events, billing totals, and payment tracking (Paid / Unpaid).",
+          "Built the Digital Guestbook module featuring real-time guest search, check-in timestamps, party size counters, photo indicators, and printing support."
+        ]
+      },
+      tech: ["Flutter"],
+      repoUrl: "https://github.com/humam-ashaq/npt-mobile",
+      demoUrl: null,
       slides: [
         {
-          caption: "Pratinjau Antarmuka 1",
-          mockup: `<svg class="mockup-svg" viewBox="0 0 280 170" width="100%" height="100%" aria-hidden="true">
-            <g transform="translate(85, 8)">
-              <rect x="0" y="0" width="110" height="155" rx="18" fill="#1E293B" stroke="#334155" stroke-width="2.5"/>
-              <rect x="4" y="4" width="102" height="147" rx="15" fill="#F8FAFC"/>
-              <rect x="38" y="8" width="34" height="6" rx="3" fill="#0F172A"/>
-              <rect x="10" y="22" width="90" height="65" rx="8" fill="#E2E8F0"/>
-              <circle cx="55" cy="54" r="18" fill="#2D4A6E" opacity="0.15"/>
-              <text x="55" y="58" font-size="16" text-anchor="middle">📱</text>
-              <rect x="16" y="70" width="78" height="13" rx="4" fill="#0F172A" opacity="0.85"/>
-              <text x="55" y="79" font-size="7" font-family="sans-serif" font-weight="700" fill="#FFFFFF" text-anchor="middle">Tampilan Layar Utama</text>
-              <rect x="10" y="93" width="42" height="24" rx="5" fill="#EBF1F7" stroke="#CBD5E1" stroke-width="0.8"/>
-              <text x="31" y="104" font-size="6.5" font-family="sans-serif" fill="#2D4A6E" text-anchor="middle">Fitur A</text>
-              <text x="31" y="113" font-size="8" font-family="sans-serif" font-weight="700" fill="#2D4A6E" text-anchor="middle">Aktif</text>
-              <rect x="58" y="93" width="42" height="24" rx="5" fill="#F3E8DF" stroke="#CBD5E1" stroke-width="0.8"/>
-              <text x="79" y="104" font-size="6.5" font-family="sans-serif" fill="#9E6240" text-anchor="middle">Fitur B</text>
-              <text x="79" y="113" font-size="8" font-family="sans-serif" font-weight="700" fill="#9E6240" text-anchor="middle">Terhubung</text>
-              <rect x="10" y="123" width="90" height="16" rx="8" fill="#2D4A6E"/>
-              <text x="55" y="134" font-size="7.5" font-family="sans-serif" font-weight="700" fill="#FFFFFF" text-anchor="middle">Aksi Utama Sistem</text>
-            </g>
-          </svg>`
+          image: "assets/projects/10/slide1.jpeg",
+          caption: {
+            id: "Halaman Awal SuperApps NPT Mobile",
+            en: "NPT Mobile SuperApp Home Screen"
+          }
         },
         {
-          caption: "Pratinjau Modul Fitur",
-          mockup: `<svg class="mockup-svg" viewBox="0 0 280 170" width="100%" height="100%" aria-hidden="true">
-            <g transform="translate(85, 8)">
-              <rect x="0" y="0" width="110" height="155" rx="18" fill="#0F172A" stroke="#334155" stroke-width="2.5"/>
-              <rect x="4" y="4" width="102" height="147" rx="15" fill="#1E293B"/>
-              <rect x="38" y="8" width="34" height="6" rx="3" fill="#020617"/>
-              <rect x="10" y="22" width="90" height="120" rx="8" fill="#0F172A"/>
-              <rect x="18" y="32" width="40" height="42" rx="4" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="3 2"/>
-              <rect x="18" y="26" width="38" height="9" rx="2" fill="#2D4A6E"/>
-              <text x="37" y="33" font-size="5.5" font-family="sans-serif" font-weight="700" fill="#FFFFFF" text-anchor="middle">Komponen 1</text>
-              <rect x="62" y="55" width="32" height="35" rx="4" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2"/>
-              <rect x="62" y="49" width="30" height="9" rx="2" fill="#9E6240"/>
-              <text x="77" y="56" font-size="5.5" font-family="sans-serif" font-weight="700" fill="#FFFFFF" text-anchor="middle">Komponen 2</text>
-              <rect x="16" y="118" width="78" height="16" rx="4" fill="#065F46"/>
-              <text x="55" y="129" font-size="7" font-family="sans-serif" font-weight="700" fill="#A7F3D0" text-anchor="middle">Status: Siap Produksi</text>
-            </g>
-          </svg>`
+          image: "assets/projects/10/slide2.jpeg",
+          caption: {
+            id: "Tampilan Dashboard Modul Invoice",
+            en: "Invoice Module Dashboard"
+          }
+        },
+        {
+          image: "assets/projects/10/slide3.jpeg",
+          caption: {
+            id: "Tampilan Display Digital Guestbook",
+            en: "Digital Guestbook Display"
+          }
         }
       ]
     },
-    p2: {
-      title: "Judul Proyek 2",
-      badge: "Kategori • Scope Proyek",
-      badgeClass: "badge-blue",
-      desc: "Deskripsi lengkap mengenai proyek ini, mencakup latar belakang permasalahan, arsitektur teknis yang dirancang, serta fungsionalitas dan solusi yang berhasil diimplementasikan.",
-      contributions: [
-        "Uraian peran dan tanggung jawab utama dalam merancang sistem atau antarmuka proyek.",
-        "Uraian implementasi fitur kunci, integrasi modul, dan pengujian fungsionalitas.",
-        "Uraian optimasi performa, pengelolaan basis data, atau integrasi API pihak ketiga.",
-        "Uraian kolaborasi tim, dokumentasi teknis, atau proses deployment sistem."
+    p9: {
+      title: "ABBANSA E-School",
+      badge: {
+        id: "Tugas Akhir",
+        en: "Final Thesis"
+      },
+      badgeClass: "badge-coral",
+      desc: {
+        id: "Sistem E-School & otomatisasi rapor narasi PAUD berbasis kecerdasan buatan (intelligent narrative reporting) untuk mengolah data perkembangan siswa menjadi laporan terstruktur secara otomatis. Dilengkapi portal Admin/Operator, Guru, dan Wali Murid menggunakan FastAPI, PostgreSQL, serta VueJS.",
+        en: "An early childhood E-School & automated narrative report system with intelligent narrative reporting that processes student developmental records into structured reports. Features dedicated Admin/Operator, Teacher, and Parent portals built with FastAPI, PostgreSQL, and VueJS."
+      },
+      contributions: {
+        id: [
+          "Merancang dan mengembangkan sistem backend menggunakan FastAPI untuk memproses aliran data sekolah elektronik secara efisien dan aman.",
+          "Membangun fitur intelligent narrative reporting (pelaporan naratif cerdas) yang secara otomatis mengolah dan menyajikan data perkembangan akademik menjadi laporan berbasis teks yang terstruktur dan mudah dipahami.",
+          "Merancang arsitektur database untuk mengakomodasi berbagai entitas sekolah dan memastikan keamanan serta efisiensi aliran data di dalam sistem."
+        ],
+        en: [
+          "Designed and developed the backend system using FastAPI to process electronic school data flows efficiently and securely.",
+          "Built an intelligent narrative reporting feature that automatically transforms academic and developmental data into structured, readable text reports.",
+          "Architected the PostgreSQL database to accommodate diverse school entities while ensuring data security and efficient data flow across the system."
+        ]
+      },
+      tech: ["FastAPI", "PostgreSQL", "VueJS"],
+      repoUrls: [
+        { label: { id: "Repo Frontend", en: "Frontend Repo" }, url: "https://github.com/humam-ashaq/e-school-fe" },
+        { label: { id: "Repo Backend", en: "Backend Repo" }, url: "https://github.com/humam-ashaq/e-school-be" }
       ],
-      tech: ["Teknologi 1", "Teknologi 2", "Teknologi 3", "Teknologi 4"],
+      demoUrl: "https://abbansa.web.id/",
       slides: [
         {
-          caption: "Pratinjau Arsitektur Sistem",
-          mockup: `<svg class="mockup-svg" viewBox="0 0 280 170" width="100%" height="100%" aria-hidden="true">
-            <g transform="translate(35, 12)">
-              <rect x="0" y="0" width="210" height="145" rx="14" fill="#0F172A" stroke="#1E293B" stroke-width="1.5"/>
-              <circle cx="14" cy="14" r="4" fill="#EF4444"/>
-              <circle cx="26" cy="14" r="4" fill="#F59E0B"/>
-              <circle cx="38" cy="14" r="4" fill="#10B981"/>
-              <rect x="60" y="8" width="120" height="12" rx="4" fill="#1E293B"/>
-              <text x="120" y="17" font-size="7" font-family="monospace" fill="#94A3B8" text-anchor="middle">api.endpoint.internal/v1/service</text>
-              <rect x="14" y="28" width="60" height="16" rx="4" fill="#064E3B"/>
-              <text x="44" y="39" font-size="8" font-family="monospace" font-weight="700" fill="#34D399" text-anchor="middle">200 OK • Online</text>
-              <rect x="80" y="28" width="58" height="16" rx="4" fill="#1E3A8A"/>
-              <text x="109" y="39" font-size="8" font-family="monospace" font-weight="700" fill="#60A5FA" text-anchor="middle">POST /process</text>
-              <rect x="14" y="50" width="182" height="66" rx="6" fill="#020617"/>
-              <text x="24" y="66" font-size="7.5" font-family="monospace" fill="#F43F5E">"status": <tspan fill="#34D399">"success"</tspan>,</text>
-              <text x="24" y="80" font-size="7.5" font-family="monospace" fill="#F43F5E">"service_id": <tspan fill="#38BDF8">"SRV-2026-001"</tspan>,</text>
-              <text x="24" y="94" font-size="7.5" font-family="monospace" fill="#F43F5E">"execution_time": <tspan fill="#A78BFA">"12.4ms"</tspan></text>
-              <rect x="14" y="122" width="182" height="15" rx="4" fill="#1E293B"/>
-              <text x="105" y="132" font-size="7.5" font-family="monospace" fill="#94A3B8" text-anchor="middle">High-Performance Backend Engine</text>
-            </g>
-          </svg>`
+          image: "assets/projects/9/slide1.png",
+          caption: {
+            id: "Tampilan Dashboard Admin / Operator Sekolah",
+            en: "School Admin / Operator Dashboard"
+          }
+        },
+        {
+          image: "assets/projects/9/slide2.png",
+          caption: {
+            id: "Tampilan Dashboard Guru",
+            en: "Teacher Dashboard"
+          }
+        },
+        {
+          image: "assets/projects/9/slide3.png",
+          caption: {
+            id: "Tampilan Dashboard Wali Murid",
+            en: "Parent / Guardian Portal Dashboard"
+          }
         }
       ]
     },
-    p3: {
-      title: "Judul Proyek 3",
-      badge: "Kategori • Scope Proyek",
+    p8: {
+      title: "Safartranss",
+      badge: {
+        id: "Freelance at Tegal IT Solutions",
+        en: "Freelance at Tegal IT Solutions"
+      },
       badgeClass: "badge-green",
-      desc: "Deskripsi lengkap mengenai proyek ini, mencakup latar belakang permasalahan, arsitektur teknis yang dirancang, serta fungsionalitas dan solusi yang berhasil diimplementasikan.",
-      contributions: [
-        "Uraian peran dan tanggung jawab utama dalam merancang sistem atau antarmuka proyek.",
-        "Uraian implementasi fitur kunci, integrasi modul, dan pengujian fungsionalitas.",
-        "Uraian optimasi performa, pengelolaan basis data, atau integrasi API pihak ketiga.",
-        "Uraian kolaborasi tim, dokumentasi teknis, atau proses deployment sistem."
-      ],
-      tech: ["Teknologi 1", "Teknologi 2", "Teknologi 3", "Teknologi 4"],
+      desc: {
+        id: "Platform layanan sewa kendaraan (Car Rental) dan transportasi profesional dengan dukungan konten dinamis. Saya merancang integrasi backend REST API berbasis Laravel (CMS & dokumentasi API) serta mengembangkan antarmuka website pengguna yang cepat dan responsif menggunakan Astro.js.",
+        en: "A car rental and professional transport services platform with dynamic content management. Designed backend REST API integrations powered by Laravel (admin CMS & API documentation) and developed a fast, responsive user interface using Astro.js."
+      },
+      contributions: {
+        id: [
+          "Merancang dan membangun antarmuka website publik Safartranss menggunakan Astro.js untuk penyajian katalog armada kendaraan, layanan antar-jemput, artikel, dan kontak secara responsif.",
+          "Mengembangkan integrasi REST API backend berbasis Laravel guna mendukung sinkronisasi konten dinamis, autentikasi pengguna, dan alur data aplikasi.",
+          "Menyediakan modul dashboard admin CMS untuk manajemen halaman, artikel blog, galeri media, banner slide, navigasi menu, dan konten dinamis company profile.",
+          "Menyusun dokumentasi REST API (/api/v1/...) secara terstruktur langsung di dalam panel sistem untuk mempermudah integrasi antara frontend dan backend."
+        ],
+        en: [
+          "Designed and built the public-facing Safartranss car rental website using Astro.js for responsive vehicle showcase, shuttle service pages, articles, and contact flows.",
+          "Engineered Laravel backend REST API integrations powering dynamic content synchronization, authentication, and core platform services.",
+          "Implemented admin CMS dashboard workflows for managing pages, blog posts, media libraries, banner sliders, menus, and dynamic company profile content.",
+          "Documented structured REST API endpoints (/api/v1/...) inside the platform to streamline frontend and backend integration."
+        ]
+      },
+      tech: ["Laravel", "Astro.js"],
+      repoUrl: null,
+      demoUrl: "https://safartranss.com/id",
       slides: [
         {
-          caption: "Pratinjau Layar Sensor",
-          mockup: `<svg class="mockup-svg" viewBox="0 0 280 170" width="100%" height="100%" aria-hidden="true">
-            <g transform="translate(85, 8)">
-              <rect x="0" y="0" width="110" height="155" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="2.5"/>
-              <rect x="4" y="4" width="102" height="147" rx="15" fill="#1E293B"/>
-              <rect x="38" y="8" width="34" height="6" rx="3" fill="#020617"/>
-              <rect x="10" y="22" width="90" height="85" rx="8" fill="#0F172A"/>
-              <circle cx="55" cy="58" r="22" fill="#2D4A6E" opacity="0.3"/>
-              <circle cx="55" cy="58" r="8" fill="#38BDF8"/>
-              <rect x="22" y="32" width="66" height="52" rx="4" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 2"/>
-              <rect x="20" y="90" width="70" height="12" rx="3" fill="#0369A1"/>
-              <text x="55" y="99" font-size="7" font-family="sans-serif" font-weight="700" fill="#FFFFFF" text-anchor="middle">Modul Sensor: Aktif</text>
-              <rect x="10" y="114" width="90" height="24" rx="6" fill="#020617"/>
-              <text x="24" y="129" font-size="10" text-anchor="middle">⚡</text>
-              <text x="58" y="129" font-size="7.5" font-family="sans-serif" font-weight="600" fill="#38BDF8">Inferensi Real-Time</text>
-            </g>
-          </svg>`
+          image: "assets/projects/8/slide1.png",
+          caption: {
+            id: "Tampilan Halaman Utama Website Safartranss",
+            en: "Safartranss Website Home Page"
+          }
+        },
+        {
+          image: "assets/projects/8/slide2.png",
+          caption: {
+            id: "Tampilan Dashboard Admin & CMS Konten",
+            en: "Admin Dashboard & Content CMS"
+          }
+        },
+        {
+          image: "assets/projects/8/slide3.png",
+          caption: {
+            id: "Dokumentasi REST API (/api/v1)",
+            en: "REST API Documentation (/api/v1)"
+          }
         }
       ]
     },
-    p4: {
-      title: "Judul Proyek 4",
-      badge: "Kategori • Scope Proyek",
-      badgeClass: "badge-purple",
-      desc: "Deskripsi lengkap mengenai proyek ini, mencakup latar belakang permasalahan, arsitektur teknis yang dirancang, serta fungsionalitas dan solusi yang berhasil diimplementasikan.",
-      contributions: [
-        "Uraian peran dan tanggung jawab utama dalam merancang sistem atau antarmuka proyek.",
-        "Uraian implementasi fitur kunci, integrasi modul, dan pengujian fungsionalitas.",
-        "Uraian optimasi performa, pengelolaan basis data, atau integrasi API pihak ketiga.",
-        "Uraian kolaborasi tim, dokumentasi teknis, atau proses deployment sistem."
-      ],
-      tech: ["Teknologi 1", "Teknologi 2", "Teknologi 3", "Teknologi 4"],
-      slides: [
-        {
-          caption: "Pratinjau Dashboard Portal",
-          mockup: `<svg class="mockup-svg" viewBox="0 0 280 170" width="100%" height="100%" aria-hidden="true">
-            <g transform="translate(30, 18)">
-              <rect x="0" y="0" width="220" height="126" rx="8" fill="#1E293B" stroke="#334155" stroke-width="2"/>
-              <rect x="4" y="4" width="212" height="118" rx="6" fill="#F8FAFC"/>
-              <rect x="4" y="4" width="212" height="16" fill="#E2E8F0"/>
-              <circle cx="14" cy="12" r="3" fill="#EF4444"/>
-              <circle cx="23" cy="12" r="3" fill="#F59E0B"/>
-              <circle cx="32" cy="12" r="3" fill="#10B981"/>
-              <rect x="44" y="8" width="100" height="8" rx="3" fill="#FFFFFF"/>
-              <text x="94" y="14.5" font-size="5.5" font-family="sans-serif" fill="#64748B" text-anchor="middle">portal.aplikasi.com/dashboard</text>
-              <rect x="12" y="26" width="70" height="14" rx="3" fill="#2D4A6E"/>
-              <text x="47" y="35.5" font-size="6.5" font-family="sans-serif" font-weight="700" fill="#FFFFFF" text-anchor="middle">Dashboard Terpadu</text>
-              <rect x="12" y="45" width="130" height="66" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
-              <rect x="12" y="45" width="130" height="14" fill="#F1F5F9"/>
-              <text x="20" y="54" font-size="6" font-family="sans-serif" font-weight="700" fill="#475569">Modul Layanan</text>
-              <text x="75" y="54" font-size="6" font-family="sans-serif" font-weight="700" fill="#475569">Status</text>
-              <text x="115" y="54" font-size="6" font-family="sans-serif" font-weight="700" fill="#475569">Nilai</text>
-              <text x="20" y="70" font-size="6" font-family="sans-serif" fill="#1E293B">Layanan A</text>
-              <text x="75" y="70" font-size="6" font-family="sans-serif" fill="#059669">100% Selesai</text>
-              <text x="115" y="70" font-size="6" font-family="sans-serif" font-weight="700" fill="#2D4A6E">Optimal</text>
-              <rect x="150" y="45" width="58" height="66" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
-              <rect x="162" y="53" width="34" height="34" rx="3" fill="#1E293B"/>
-              <rect x="166" y="57" width="10" height="10" fill="#FFFFFF"/>
-              <rect x="182" y="57" width="10" height="10" fill="#FFFFFF"/>
-              <rect x="166" y="73" width="10" height="10" fill="#FFFFFF"/>
-              <text x="179" y="100" font-size="5.5" font-family="sans-serif" font-weight="700" fill="#1D4ED8" text-anchor="middle">Verifikasi QR</text>
-              <path d="M-12 126 L232 126 L220 133 L-2 133 Z" fill="#94A3B8"/>
-              <rect x="85" y="126" width="50" height="4" rx="2" fill="#CBD5E1"/>
-            </g>
-          </svg>`
-        }
-      ]
-    },
-    p5: {
-      title: "Judul Proyek 5",
-      badge: "Kategori • Scope Proyek",
+    p7: {
+      title: "Billing POS Mikrotik - JKB Telematika",
+      badge: {
+        id: "Freelance at Tegal IT Solutions",
+        en: "Freelance at Tegal IT Solutions"
+      },
       badgeClass: "badge-brown",
-      desc: "Deskripsi lengkap mengenai proyek ini, mencakup latar belakang permasalahan, arsitektur teknis yang dirancang, serta fungsionalitas dan solusi yang berhasil diimplementasikan.",
-      contributions: [
-        "Uraian peran dan tanggung jawab utama dalam merancang sistem atau antarmuka proyek.",
-        "Uraian implementasi fitur kunci, integrasi modul, dan pengujian fungsionalitas.",
-        "Uraian optimasi performa, pengelolaan basis data, atau integrasi API pihak ketiga.",
-        "Uraian kolaborasi tim, dokumentasi teknis, atau proses deployment sistem."
-      ],
-      tech: ["Teknologi 1", "Teknologi 2", "Teknologi 3", "Teknologi 4"],
+      desc: {
+        id: "Sistem billing admin ISP dan Point of Sale (POS) terintegrasi MikroTik untuk JKB Telematika. Saya merancang arsitektur backend, logika penagihan (invoice, jatuh tempo, isolir, & voucher hotspot), serta antarmuka dashboard monitoring menggunakan Laravel, Inertia.js, dan React.",
+        en: "An ISP admin billing and Point of Sale (POS) system with MikroTik integration for JKB Telematika. Developed the backend architecture, billing workflows (invoicing, overdue tracking, isolation, & hotspot vouchers), and monitoring dashboard UI using Laravel, Inertia.js, and React."
+      },
+      contributions: {
+        id: [
+          "Merancang arsitektur backend modul billing admin dan sistem Point of Sale (POS) berbasis Laravel serta Inertia.js untuk operasional JKB Telematika Indonesia.",
+          "Mengembangkan integrasi billing dengan MikroTik untuk pengelolaan paket internet, sinkronisasi status router, isolir manajemen, dan manajemen voucher hotspot.",
+          "Membangun logika penagihan pelanggan, pelacakan tagihan jatuh tempo (overdue invoice), perhitungan revenue & outstanding, serta pelaporan keuangan.",
+          "Mengimplementasikan dashboard admin interaktif menggunakan React untuk memantau KPI penagihan harian, pelanggan aktif, filter cabang/MikroTik, dan status sinkronisasi."
+        ],
+        en: [
+          "Architected the admin billing backend and Point of Sale (POS) modules using Laravel and Inertia.js for JKB Telematika Indonesia's ISP operations.",
+          "Built MikroTik billing integrations covering internet plan provisioning, router status synchronization, automated service isolation, and hotspot voucher management.",
+          "Implemented customer invoicing workflows, overdue payment tracking, monthly revenue/outstanding metrics, and financial reporting.",
+          "Developed interactive React admin dashboard views for monitoring daily billing KPIs, active subscribers, multi-branch/MikroTik filtering, and device sync status."
+        ]
+      },
+      tech: ["Laravel", "Inertia.js", "React"],
+      repoUrl: null,
+      demoUrl: null,
       slides: [
         {
-          caption: "Pratinjau Dashboard Metrik",
-          mockup: `<svg class="mockup-svg" viewBox="0 0 280 170" width="100%" height="100%" aria-hidden="true">
-            <g transform="translate(30, 15)">
-              <rect x="0" y="0" width="220" height="135" rx="10" fill="#0B132B" stroke="#1C2541" stroke-width="1.5"/>
-              <rect x="12" y="10" width="70" height="10" rx="3" fill="#1C2541"/>
-              <text x="47" y="18" font-size="6.5" font-family="sans-serif" font-weight="700" fill="#6FFFE9" text-anchor="middle">LIVE METRICS FEED</text>
-              <circle cx="198" cy="15" r="3.5" fill="#10B981"/>
-              <text x="187" y="17.5" font-size="6" font-family="sans-serif" fill="#A5B4FC" text-anchor="end">Status: 99.9% Normal</text>
-              <rect x="12" y="26" width="60" height="26" rx="4" fill="#1C2541"/>
-              <text x="20" y="36" font-size="5.5" font-family="sans-serif" fill="#94A3B8">Metrik Utama</text>
-              <text x="20" y="48" font-size="9" font-family="sans-serif" font-weight="700" fill="#6FFFE9">98.5%</text>
-              <rect x="80" y="26" width="60" height="26" rx="4" fill="#1C2541"/>
-              <text x="88" y="36" font-size="5.5" font-family="sans-serif" fill="#94A3B8">Throughput</text>
-              <text x="88" y="48" font-size="9" font-family="sans-serif" font-weight="700" fill="#38BDF8">4,200 req/s</text>
-              <rect x="148" y="26" width="60" height="26" rx="4" fill="#1C2541"/>
-              <text x="156" y="36" font-size="5.5" font-family="sans-serif" fill="#94A3B8">Error Rate</text>
-              <text x="156" y="48" font-size="9" font-family="sans-serif" font-weight="700" fill="#34D399">0.01%</text>
-              <rect x="12" y="60" width="196" height="64" rx="6" fill="#1C2541" opacity="0.6"/>
-              <path d="M16 100 Q 40 75, 60 90 T 100 80 T 140 70 T 175 88 T 204 68" fill="none" stroke="#6FFFE9" stroke-width="2"/>
-              <path d="M16 100 Q 40 75, 60 90 T 100 80 T 140 70 T 175 88 T 204 68 L 204 120 L 16 120 Z" fill="#6FFFE9" opacity="0.12"/>
-            </g>
-          </svg>`
+          image: "assets/projects/7/slide1.png",
+          caption: {
+            id: "Tampilan Dashboard Admin Billing POS & Monitoring MikroTik",
+            en: "Billing POS & MikroTik Monitoring Admin Dashboard"
+          }
         }
       ]
     },
     p6: {
-      title: "Judul Proyek 6",
-      badge: "Kategori • Scope Proyek",
+      title: "BNI Leaderboard Event Module - PLN Mobile",
+      badge: {
+        id: "Magang PT PLN ICON PLUS",
+        en: "Internship at PT PLN ICON PLUS"
+      },
       badgeClass: "badge-blue",
-      desc: "Deskripsi lengkap mengenai proyek ini, mencakup latar belakang permasalahan, arsitektur teknis yang dirancang, serta fungsionalitas dan solusi yang berhasil diimplementasikan.",
-      contributions: [
-        "Uraian peran dan tanggung jawab utama dalam merancang sistem atau antarmuka proyek.",
-        "Uraian implementasi fitur kunci, integrasi modul, dan pengujian fungsionalitas.",
-        "Uraian optimasi performa, pengelolaan basis data, atau integrasi API pihak ketiga.",
-        "Uraian kolaborasi tim, dokumentasi teknis, atau proses deployment sistem."
-      ],
-      tech: ["Teknologi 1", "Teknologi 2", "Teknologi 3", "Teknologi 4"],
+      desc: {
+        id: "Modul event gamifikasi berskala nasional pada Super-App PLN Mobile (kolaborasi BNI). Sebagai Backend Developer, saya membangun REST API high-performance dan high-concurrency menggunakan Java Vert.x, mengelola basis data PostgreSQL untuk perhitungan poin serta klasemen real-time, dan mengamankan integrasi webview.",
+        en: "A nationwide gamification event module within the PLN Mobile Super-App (BNI collaboration). As Backend Developer, I built high-performance, high-concurrency REST APIs using Java Vert.x, managed PostgreSQL schemas for real-time points and rankings, and secured webview integration."
+      },
+      contributions: {
+        id: [
+          "Merancang dan membangun penuh layanan backend reactive serta REST API berkinerja tinggi menggunakan Java Vert.x untuk menangani ribuan transaksi data dengan konkurensi tinggi pada event nasional PLN Mobile x BNI.",
+          "Mengembangkan endpoint (/v1/leaderboard/...) untuk pengelolaan periode event, daftar peringkat klasemen berhalaman (pagination), serta pencarian skor dan peringkat spesifik pengguna secara real-time.",
+          "Mengelola arsitektur dan optimasi basis data PostgreSQL guna memastikan integritas dan konsistensi data perolehan poin peserta.",
+          "Mengamankan alur integrasi antara modul webview event dan sistem inti Super-App PLN Mobile serta menyusun dokumentasi API standar OpenAPI 3 (Swagger)."
+        ],
+        en: [
+          "Designed and built full reactive backend services and high-performance REST APIs with Java Vert.x to handle high-concurrency point transactions for the nationwide PLN Mobile x BNI event.",
+          "Developed API endpoints (/v1/leaderboard/...) supporting event period retrieval, paginated leaderboard rankings, and real-time user rank lookups.",
+          "Architected and managed the PostgreSQL database to preserve data integrity and query speed across massive user point transactions.",
+          "Secured integration flows between the event webview module and PLN Mobile core systems while producing OpenAPI 3 (Swagger) documentation."
+        ]
+      },
+      tech: ["Java Vert.x", "PostgreSQL"],
+      repoUrl: null,
+      demoUrl: null,
       slides: [
         {
-          caption: "Pratinjau Test Pipeline",
-          mockup: `<svg class="mockup-svg" viewBox="0 0 280 170" width="100%" height="100%" aria-hidden="true">
-            <g transform="translate(30, 15)">
-              <rect x="0" y="0" width="220" height="135" rx="10" fill="#0F172A" stroke="#1E293B" stroke-width="1.5"/>
-              <rect x="14" y="10" width="80" height="12" rx="3" fill="#1E293B"/>
-              <text x="54" y="18.5" font-size="6.5" font-family="monospace" font-weight="700" fill="#E2E8F0" text-anchor="middle">CI/CD TEST PIPELINE</text>
-              <rect x="155" y="10" width="52" height="12" rx="3" fill="#064E3B"/>
-              <text x="181" y="18.5" font-size="6" font-family="monospace" font-weight="700" fill="#34D399" text-anchor="middle">STATUS: PASS</text>
-              <rect x="14" y="32" width="40" height="24" rx="4" fill="#1E293B" stroke="#10B981" stroke-width="1.2"/>
-              <text x="34" y="42" font-size="6" font-family="sans-serif" fill="#94A3B8" text-anchor="middle">Unit Test</text>
-              <text x="34" y="51" font-size="7" font-family="sans-serif" font-weight="700" fill="#34D399" text-anchor="middle">✓ Selesai</text>
-              <line x1="54" y1="44" x2="68" y2="44" stroke="#10B981" stroke-width="1.5"/>
-              <rect x="68" y="32" width="40" height="24" rx="4" fill="#1E293B" stroke="#10B981" stroke-width="1.2"/>
-              <text x="88" y="42" font-size="6" font-family="sans-serif" fill="#94A3B8" text-anchor="middle">API Test</text>
-              <text x="88" y="51" font-size="7" font-family="sans-serif" font-weight="700" fill="#34D399" text-anchor="middle">✓ Selesai</text>
-              <line x1="108" y1="44" x2="122" y2="44" stroke="#10B981" stroke-width="1.5"/>
-              <rect x="122" y="32" width="40" height="24" rx="4" fill="#1E293B" stroke="#10B981" stroke-width="1.2"/>
-              <text x="142" y="42" font-size="6" font-family="sans-serif" fill="#94A3B8" text-anchor="middle">Load Test</text>
-              <text x="142" y="51" font-size="7" font-family="sans-serif" font-weight="700" fill="#34D399" text-anchor="middle">✓ Selesai</text>
-              <line x1="162" y1="44" x2="176" y2="44" stroke="#10B981" stroke-width="1.5"/>
-              <rect x="176" y="32" width="30" height="24" rx="4" fill="#047857"/>
-              <text x="191" y="47" font-size="12" text-anchor="middle" fill="#FFFFFF">✓</text>
-              <rect x="14" y="66" width="192" height="58" rx="5" fill="#020617"/>
-              <text x="22" y="80" font-size="6.5" font-family="monospace" fill="#34D399">PASS: test_module_integration (0.012s)</text>
-              <text x="22" y="92" font-size="6.5" font-family="monospace" fill="#34D399">PASS: test_performance_benchmark (0.035s)</text>
-              <text x="22" y="104" font-size="6.5" font-family="monospace" fill="#34D399">PASS: test_database_transactions (0.021s)</text>
-              <text x="22" y="116" font-size="6.5" font-family="monospace" fill="#60A5FA">Total: 100% lulus, 0 gagal</text>
-            </g>
-          </svg>`
+          image: "assets/projects/6/slide1.png",
+          caption: {
+            id: "Beranda PLN Mobile dengan Banner Event BNI",
+            en: "PLN Mobile Home Screen Featuring BNI Event Banner"
+          }
+        },
+        {
+          image: "assets/projects/6/cover dan slide 2.png",
+          caption: {
+            id: "Halaman Event BNI Leaderboard (Webview)",
+            en: "BNI Leaderboard Event Page (Webview)"
+          }
+        },
+        {
+          image: "assets/projects/6/slide3.png",
+          caption: {
+            id: "Dokumentasi REST API Leaderboard (Swagger / OAS3)",
+            en: "Leaderboard REST API Documentation (Swagger / OAS3)"
+          }
+        }
+      ]
+    },
+    p5: {
+      title: "TicketOps",
+      badge: {
+        id: "Magang PT PLN ICON PLUS",
+        en: "Internship at PT PLN ICON PLUS"
+      },
+      badgeClass: "badge-purple",
+      desc: {
+        id: "Aplikasi manajemen tugas dan proyek kolaboratif yang mengintegrasikan sistem gamifikasi (XP, Badge & Leaderboard) untuk meningkatkan produktivitas tim. Sebagai Backend Developer, saya merancang penuh arsitektur REST API menggunakan Go (Gin), manajemen database PostgreSQL, keamanan JWT/API Key, serta kontainerisasi Docker.",
+        en: "A collaborative task and project management application integrating gamification (XP, Badges & Leaderboard) to boost team productivity. Built the full REST API architecture with Go (Gin), PostgreSQL database management, JWT & API Key security, and Docker containerization."
+      },
+      contributions: {
+        id: [
+          "Merancang dan membangun penuh arsitektur REST API backend (/api/v1) menggunakan Go dan framework Gin untuk modul autentikasi, pengguna, proyek, epic, tiket, serta sistem gamifikasi (XP, streak, badge, dan leaderboard).",
+          "Mendesain skema dan mengelola basis data relasional PostgreSQL guna menangani relasi antar tiket, proyek, peran tim, dan perhitungan progres gamifikasi.",
+          "Mengimplementasikan keamanan endpoint dan manajemen sesi berbasis JWT (termasuk refresh token & ganti kata sandi) serta validasi X-API-Key.",
+          "Menyusun dokumentasi REST API interaktif standar OpenAPI 3 (Swagger) dan menyiapkan kontainerisasi Docker untuk deployment yang konsisten dan terukur."
+        ],
+        en: [
+          "Designed and built the complete REST API architecture (/api/v1) using Go and the Gin framework covering authentication, users, projects, epics, tickets, and gamification mechanics (XP, streaks, badges, and leaderboard).",
+          "Architected and managed the PostgreSQL relational database schema supporting task workflows, team roles, ticket states, and gamification tracking.",
+          "Implemented endpoint security and session management with JWT (including refresh tokens and password updates) alongside X-API-Key protection.",
+          "Authored interactive OpenAPI 3 (Swagger) API documentation and containerized the backend service with Docker for reliable deployment."
+        ]
+      },
+      tech: ["Go (Gin)", "PostgreSQL", "Docker"],
+      repoUrl: "https://github.com/humam-ashaq/taskmgr-ticketing-gamification",
+      demoUrl: null,
+      slides: [
+        {
+          image: "assets/projects/5/slide1.png",
+          caption: {
+            id: "Dashboard Web & Sistem Gamifikasi (Frontend oleh Rekan Tim)",
+            en: "Web Dashboard & Gamification UI (Frontend by Teammate)"
+          }
+        },
+        {
+          image: "assets/projects/5/slide2.png",
+          caption: {
+            id: "Dokumentasi REST API (Swagger / OpenAPI 3)",
+            en: "REST API Documentation (Swagger / OpenAPI 3)"
+          }
+        }
+      ]
+    },
+    p4: {
+      title: "Momstretch+",
+      badge: {
+        id: "Capstone",
+        en: "Capstone"
+      },
+      badgeClass: "badge-coral",
+      desc: {
+        id: "Aplikasi pendukung peregangan dan monitoring kesehatan mental untuk ibu pasca melahirkan. Dilengkapi panduan gerakan senam nifas berbasis real-time AI Pose Estimation (LSTM), tes skrining baby blues metode EPDS, serta artikel edukasi pemulihan.",
+        en: "A postpartum stretching companion and mental health monitoring app for new mothers. Features real-time AI Pose Estimation (LSTM) guidance for postpartum exercises, EPDS baby blues screening tracking, and recovery education articles."
+      },
+      contributions: {
+        id: [
+          "Mengembangkan penuh aplikasi mobile menggunakan Flutter, meliputi fitur panduan stretching pasca persalinan, kuesioner tes kesehatan mental EPDS beserta grafik riwayat skor, dan modul artikel edukasi.",
+          "Merancang dan membangun keseluruhan sistem backend serta REST API menggunakan Flask yang terintegrasi dengan basis data MongoDB.",
+          "Menghubungkan model AI ke aplikasi untuk pemantauan ketepatan postur gerakan peregangan secara real-time.",
+          "Membantu proses training data AI Pose Estimation berbasis LSTM untuk klasifikasi gerakan senam pasca melahirkan."
+        ],
+        en: [
+          "Developed the full mobile application in Flutter, including postpartum stretching guides, EPDS mental health screening questionnaires with score history charts, and educational articles.",
+          "Designed and built the complete Flask backend and REST APIs integrated with a MongoDB database.",
+          "Integrated AI inference into the mobile app for real-time stretching posture validation.",
+          "Assisted in training the LSTM-based AI Pose Estimation model for postpartum stretching movement classification."
+        ]
+      },
+      tech: ["Flutter", "Flask", "MongoDB", "AI Pose Estimation - LSTM"],
+      repoUrls: [
+        { label: { id: "Repo Mobile", en: "Mobile Repo" }, url: "https://github.com/humam-ashaq/momstretch" },
+        { label: { id: "Repo Backend", en: "Backend Repo" }, url: "https://github.com/humam-ashaq/momstretch-backend" }
+      ],
+      demoUrl: "https://bit.ly/48LeBJn",
+      slides: [
+        {
+          image: "assets/projects/4/slide1.png",
+          caption: {
+            id: "Sampul & Gambaran Umum Momstretch+",
+            en: "Momstretch+ Title & Overview"
+          }
+        },
+        {
+          image: "assets/projects/4/slide2.png",
+          caption: {
+            id: "Latar Belakang & Tantangan Pasca Persalinan",
+            en: "Postpartum Background & Challenges"
+          }
+        },
+        {
+          image: "assets/projects/4/slide3.png",
+          caption: {
+            id: "Solusi: AI Pose Estimation & Tes Kesehatan Mental EPDS",
+            en: "Solution: AI Pose Estimation & EPDS Screening"
+          }
+        },
+        {
+          image: "assets/projects/4/slide4.png",
+          caption: {
+            id: "Layanan Utama: Stretching, Cek Mood & Edukasi",
+            en: "Core Services: Stretching, Mood Check & Education"
+          }
+        },
+        {
+          image: "assets/projects/4/slide5.png",
+          caption: {
+            id: "Pratinjau Antarmuka & Deteksi Gerakan Real-Time",
+            en: "Mobile UI Gallery & Real-Time Pose Detection"
+          }
+        },
+        {
+          image: "assets/projects/4/slide6.png",
+          caption: {
+            id: "QR Code Akses & Demo Aplikasi",
+            en: "App Access & Demo QR Code"
+          }
+        }
+      ]
+    },
+    p3: {
+      title: "Wildlife Sanctuary",
+      badge: {
+        id: "Game Dev - Smt. 6",
+        en: "Game Dev - Sem. 6"
+      },
+      badgeClass: "badge-green",
+      desc: {
+        id: "Game simulasi 2D Top-Down bergaya pixel art tentang pengelolaan dan perawatan suaka margasatwa. Pemain menjaga kesehatan dan kebersihan hewan untuk memperoleh EXP serta gold guna memperluas kandang dan membuka satwa baru.",
+        en: "A 2D Top-Down pixel-art simulation game about managing and caring for a wildlife sanctuary. Players maintain animal health and cleanliness to earn EXP and gold for expanding enclosures and unlocking new species."
+      },
+      contributions: {
+        id: [
+          "Merancang keseluruhan desain game simulasi 2D Top-Down bergaya pixel art, termasuk alur progresi level, EXP, dan ekonomi gold.",
+          "Mengembangkan penuh mekanik gameplay menggunakan Unity dan C#, meliputi kontrol joystick mobile, perawatan serta pembersihan kandang hewan, dan perluasan area suaka.",
+          "Membangun antarmuka pengguna (UI/HUD) lengkap mulai dari menu utama, panel status Gold/Level/EXP, hingga fitur Wildlife Shop untuk pembelian satwa baru.",
+          "Menyusun dokumentasi Manual Book permainan sebagai panduan fitur dan kontrol bagi pemain."
+        ],
+        en: [
+          "Designed the full 2D Top-Down pixel-art simulation game, including the leveling, EXP, and gold economy progression loops.",
+          "Implemented end-to-end gameplay mechanics in Unity and C#, including mobile virtual joystick movement, animal care and enclosure cleaning interactions, and sanctuary expansion.",
+          "Built complete UI/HUD interfaces from the home menu and Gold/Level/EXP status panel to the in-game Wildlife Shop for purchasing new animals.",
+          "Authored the game's Manual Book documentation detailing features and player controls."
+        ]
+      },
+      tech: ["Unity", "C#"],
+      repoUrl: "https://github.com/humam-ashaq/wildlife-sanctuary",
+      demoUrl: null,
+      manualUrl: "https://docs.google.com/document/d/1cf9KaXz_OAQSKalEkBngHvn-w9rIK3j-/edit?usp=sharing&ouid=109814672946544433812&rtpof=true&sd=true",
+      slides: [
+        {
+          image: "assets/projects/3/cover dan slide1.jpg",
+          caption: {
+            id: "Halaman Menu / Home",
+            en: "Home Menu Screen"
+          }
+        },
+        {
+          image: "assets/projects/3/slide2.jpg",
+          caption: {
+            id: "In-Game Gameplay",
+            en: "In-Game Gameplay"
+          }
+        },
+        {
+          image: "assets/projects/3/slide3.jpg",
+          caption: {
+            id: "Toko Game (Wildlife Shop)",
+            en: "In-Game Store (Wildlife Shop)"
+          }
+        }
+      ]
+    },
+    p2: {
+      title: "Postpartum Article Scraping",
+      badge: {
+        id: "Big Data - Smt. 6",
+        en: "Big Data - Sem. 6"
+      },
+      badgeClass: "badge-blue",
+      desc: {
+        id: "Aplikasi web scraping dan analisis Big Data untuk mengumpulkan artikel perawatan bayi serta postpartum, lalu menyimpannya ke MongoDB. Sistem ini menyajikan data teks melalui Word Cloud, grafik 20 kata paling sering muncul, serta tren jumlah artikel per bulan di Streamlit.",
+        en: "A Big Data web scraping and analytics application that collects infant care and postpartum articles and stores them in MongoDB. It visualizes text insights through a Word Cloud, a top-20 frequent words chart, and monthly article posting trends in Streamlit."
+      },
+      contributions: {
+        id: [
+          "Membangun pipeline web scraping otomatis untuk mengumpulkan data artikel perawatan bayi dan postpartum menggunakan Python.",
+          "Mengintegrasikan penyimpanan dataset hasil scraping ke dalam basis data NoSQL MongoDB.",
+          "Merancang dashboard interaktif untuk visualisasi Word Cloud, grafik 20 kata paling sering muncul, dan tren jumlah artikel per bulan menggunakan Streamlit.",
+          "Melakukan deployment aplikasi ke platform Hugging Face Spaces agar dapat diakses secara daring."
+        ],
+        en: [
+          "Built an automated Python web scraping pipeline to collect infant care and postpartum articles.",
+          "Integrated scraped article dataset persistence into a MongoDB NoSQL database.",
+          "Designed an interactive Streamlit dashboard displaying a Word Cloud, top-20 frequent words, and monthly article trend charts.",
+          "Deployed the web application to Hugging Face Spaces for online access."
+        ]
+      },
+      tech: ["Python", "Streamlit", "Hugging Face"],
+      repoUrl: "https://huggingface.co/spaces/humam-ashaq/postpartum-article-scraping/tree/main",
+      demoUrl: "https://drive.google.com/file/d/1jkPM4Usi27v9TJs_rtLewHjlb9UV4XZC/view?usp=sharing",
+      slides: [
+        {
+          image: "assets/projects/2/cover dan slide1.png",
+          caption: {
+            id: "Antarmuka Scraper & Tabel Data Artikel (MongoDB)",
+            en: "Scraper Interface & Article Data Table (MongoDB)"
+          }
+        },
+        {
+          image: "assets/projects/2/slide2.png",
+          caption: {
+            id: "Visualisasi Word Cloud Kata Dominan",
+            en: "Dominant Keywords Word Cloud Visualization"
+          }
+        },
+        {
+          image: "assets/projects/2/slide3.png",
+          caption: {
+            id: "Grafik Tren 20 Kata Paling Sering Muncul",
+            en: "Top 20 Most Frequent Words Chart"
+          }
+        },
+        {
+          image: "assets/projects/2/slide4.png",
+          caption: {
+            id: "Grafik Distribusi Jumlah Artikel per Bulan",
+            en: "Monthly Article Publication Distribution Chart"
+          }
+        }
+      ]
+    },
+    p1: {
+      title: "Poverty Lens",
+      badge: {
+        id: "Capstone • Mobile, AI & Backend",
+        en: "Capstone • Mobile, AI & Backend"
+      },
+      badgeClass: "badge-coral",
+      desc: {
+        id: "Aplikasi Pemetaan Kemiskinan Guna Penyaluran Bantuan Tepat Sasaran. Aplikasi ini didukung dengan teknologi computer vision berupa segmentasi pada peta dan perhitungan tingkat kepadatan penduduk di wilayah Kota Tegal.",
+        en: "A poverty mapping application designed for targeted aid distribution, powered by computer vision map segmentation and population density estimation in Tegal City."
+      },
+      contributions: {
+        id: [
+          "Mengembangkan aplikasi versi mobile menggunakan Flutter serta melakukan pengujian (testing).",
+          "Membantu pengoptimalan sistem backend menggunakan Python dan Flask.",
+          "Melakukan training data machine learning untuk segmentasi peta berbasis computer vision."
+        ],
+        en: [
+          "Developed the mobile application version using Flutter and conducted system testing.",
+          "Assisted in optimizing the backend service using Python and Flask.",
+          "Trained machine learning models for computer vision-based map segmentation."
+        ]
+      },
+      tech: ["Flutter", "Python", "Flask"],
+      repoUrl: "https://github.com/humam-ashaq/PovertyLens-Mobile",
+      demoUrl: null,
+      slides: [
+        {
+          image: "assets/projects/1/slide1.png",
+          caption: "Home Page Web Version"
+        },
+        {
+          image: "assets/projects/1/slide2.png",
+          caption: "Main Feature Web Version"
         }
       ]
     }
   };
 
-  // Modal Dialog & Carousel State
-  const projectModal = document.getElementById('project-modal');
-  const modalCloseBtn = document.getElementById('modal-close-btn');
-  const modalBackdrop = document.getElementById('modal-backdrop');
-  const modalContentBody = document.getElementById('modal-content-body');
+  function localizeValue(value) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return value[currentLang] || value.id || value.en || '';
+    }
+    return value || '';
+  }
 
-  let currentModalPid = null;
-  let currentSlideIndex = 0;
+  function renderSlideMedia(slide, title) {
+    if (!slide) return '';
+    if (slide.image) {
+      const caption = localizeValue(slide.caption);
+      return `<img src="${encodeURI(slide.image)}" alt="${title} — ${caption}" class="showcase-img" loading="lazy" />`;
+    }
+    return slide.mockup || '';
+  }
 
   function renderCarouselSlide() {
     const data = projectCatalog[currentModalPid];
@@ -549,17 +832,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (slides.length === 0) return;
 
     const currentSlide = slides[currentSlideIndex];
+    const titleText = localizeValue(data.title);
+    const captionText = localizeValue(currentSlide.caption);
 
     if (showcaseContent) {
       showcaseContent.style.opacity = '0';
       setTimeout(() => {
-        showcaseContent.innerHTML = currentSlide.mockup;
+        showcaseContent.innerHTML = renderSlideMedia(currentSlide, titleText);
         showcaseContent.style.opacity = '1';
       }, 120);
     }
 
     if (captionBar) {
-      captionBar.textContent = `${data.title} — ${currentSlide.caption} (${currentSlideIndex + 1} / ${slides.length})`;
+      captionBar.textContent = `${titleText} — ${captionText} (${currentSlideIndex + 1} / ${slides.length})`;
     }
 
     if (dotsContainer) {
@@ -576,14 +861,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function prevSlide() {
     const data = projectCatalog[currentModalPid];
-    if (!data || !data.slides) return;
+    if (!data || !data.slides || data.slides.length <= 1) return;
     currentSlideIndex = (currentSlideIndex - 1 + data.slides.length) % data.slides.length;
     renderCarouselSlide();
   }
 
   function nextSlide() {
     const data = projectCatalog[currentModalPid];
-    if (!data || !data.slides) return;
+    if (!data || !data.slides || data.slides.length <= 1) return;
     currentSlideIndex = (currentSlideIndex + 1) % data.slides.length;
     renderCarouselSlide();
   }
@@ -597,49 +882,85 @@ document.addEventListener('DOMContentLoaded', () => {
   window.nextSlide = nextSlide;
   window.goToSlide = goToSlide;
 
-  function openProjectModal(pid) {
+  function openProjectModal(pid, initialSlide = 0) {
     const data = projectCatalog[pid];
     if (!data || !projectModal || !modalContentBody) return;
 
+    currentModalType = 'project';
     currentModalPid = pid;
-    currentSlideIndex = 0;
-
+    currentModalCid = null;
+    if (projectModalDialog) projectModalDialog.classList.remove('is-cert-modal');
     const slides = data.slides || [];
-    const firstSlide = slides[0] || { caption: 'Overview', mockup: '' };
+    currentSlideIndex = Math.max(0, Math.min(initialSlide, Math.max(0, slides.length - 1)));
+
+    const currentSlide = slides[currentSlideIndex] || { caption: 'Overview', mockup: '' };
+    const titleText = localizeValue(data.title);
+    const badgeText = localizeValue(data.badge);
+    const contributionsList = localizeValue(data.contributions) || [];
+    const captionText = localizeValue(currentSlide.caption);
+    const hasMultipleSlides = slides.length > 1;
+    const contribHeading = (translations[currentLang] && translations[currentLang].modal_contrib_heading)
+      || 'Peran &amp; Kontribusi Utama dalam Proyek:';
+
+    const demoBtnHtml = data.demoUrl
+      ? `<a href="${data.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-accent" style="padding: 8px 18px; font-size: 0.84rem;">
+           ${(translations[currentLang] && translations[currentLang].project_demo_btn) || 'Demo Aplikasi'} <span class="btn-emoji">💻</span>
+         </a>`
+      : '';
+    const manualBtnHtml = data.manualUrl
+      ? `<a href="${data.manualUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-accent" style="padding: 8px 18px; font-size: 0.84rem;">
+           ${(translations[currentLang] && translations[currentLang].project_manual_btn) || 'Manual Book'} <span class="btn-emoji">📖</span>
+         </a>`
+      : '';
+    const repoList = Array.isArray(data.repoUrls)
+      ? data.repoUrls
+      : (data.repoUrl
+          ? [{ label: (translations[currentLang] && translations[currentLang].project_code_btn) || 'Kode Sumber', url: data.repoUrl }]
+          : []);
+    const repoBtnHtml = repoList.map(repo => `
+      <a href="${repo.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 8px 18px; font-size: 0.84rem;">
+        ${localizeValue(repo.label)} <span class="btn-emoji">↗</span>
+      </a>
+    `).join('');
+    const actionButtonsHtml = (demoBtnHtml || manualBtnHtml || repoBtnHtml)
+      ? `<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">${demoBtnHtml}${manualBtnHtml}${repoBtnHtml}</div>`
+      : '';
 
     modalContentBody.innerHTML = `
       <div class="modal-top-bar">
         <div class="modal-header-info">
-          <span class="modal-category-badge">${data.badge}</span>
-          <h3 class="modal-title">${data.title}</h3>
+          <span class="modal-category-badge ${data.badgeClass || 'badge-coral'}">${badgeText}</span>
+          <h3 class="modal-title">${titleText}</h3>
         </div>
         <button type="button" class="modal-close-btn" id="modal-inner-close" onclick="closeProjectModal()" aria-label="Tutup jendela modal">✕</button>
       </div>
 
       <div class="modal-showcase-box">
-        <button type="button" class="carousel-arrow arrow-prev" aria-label="Slide sebelumnya" onclick="prevSlide()">‹</button>
+        ${hasMultipleSlides ? '<button type="button" class="carousel-arrow arrow-prev" aria-label="Slide sebelumnya" onclick="prevSlide()">‹</button>' : ''}
         <div class="showcase-content-area" id="modal-showcase-content">
-          ${firstSlide.mockup}
+          ${renderSlideMedia(currentSlide, titleText)}
         </div>
-        <button type="button" class="carousel-arrow arrow-next" aria-label="Slide berikutnya" onclick="nextSlide()">›</button>
+        ${hasMultipleSlides ? '<button type="button" class="carousel-arrow arrow-next" aria-label="Slide berikutnya" onclick="nextSlide()">›</button>' : ''}
         
         <div class="showcase-caption-bar" id="modal-showcase-caption">
-          ${data.title} — ${firstSlide.caption} (1 / ${slides.length})
+          ${titleText} — ${captionText} (${currentSlideIndex + 1} / ${slides.length})
         </div>
       </div>
 
-      <div class="showcase-dots-row" id="modal-showcase-dots">
-        ${slides.map((_, idx) => `
-          <button type="button" class="showcase-dot ${idx === 0 ? 'active' : ''}" onclick="goToSlide(${idx})" aria-label="Slide ${idx + 1}"></button>
-        `).join('')}
-      </div>
+      ${hasMultipleSlides ? `
+        <div class="showcase-dots-row" id="modal-showcase-dots">
+          ${slides.map((_, idx) => `
+            <button type="button" class="showcase-dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToSlide(${idx})" aria-label="Slide ${idx + 1}"></button>
+          `).join('')}
+        </div>
+      ` : ''}
 
       <div class="modal-contributions-card">
         <h4 class="contrib-title">
-          <span class="contrib-title-icon">📋</span> Peran &amp; Kontribusi Utama dalam Proyek:
+          <span class="contrib-title-icon">📋</span> ${contribHeading}
         </h4>
         <ul class="contrib-list">
-          ${data.contributions.map(point => `
+          ${contributionsList.map(point => `
             <li class="contrib-item">
               <span class="contrib-check">✓</span>
               <span class="contrib-text">${point}</span>
@@ -652,14 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="modal-chips-row">
           ${data.tech.map(t => `<span class="p-chip">${t}</span>`).join('')}
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-          <a href="#projects" class="btn btn-accent" style="padding: 8px 18px; font-size: 0.84rem;" onclick="closeProjectModal()">
-            Demo Aplikasi <span class="btn-emoji">💻</span>
-          </a>
-          <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 8px 18px; font-size: 0.84rem;">
-            Kode Sumber <span class="btn-emoji">↗</span>
-          </a>
-        </div>
+        ${actionButtonsHtml}
       </div>
     `;
 
@@ -672,9 +986,148 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!projectModal) return;
     projectModal.classList.remove('active');
     projectModal.setAttribute('aria-hidden', 'true');
+    if (projectModalDialog) projectModalDialog.classList.remove('is-cert-modal');
+    currentModalType = null;
     document.body.style.overflow = '';
   }
   window.closeProjectModal = closeProjectModal;
+
+  // Certificate Catalog Data for Modal Image Preview (newest first)
+  const certCatalog = {
+    c6: {
+      title: {
+        id: "Hak Cipta (HKI) — Sistem E-School & Rapor Narasi PAUD",
+        en: "Copyright Registration (HKI) — E-School & PAUD Narrative Report System"
+      },
+      issuer: {
+        id: "Kementerian Hukum RI (Ditjen Kekayaan Intelektual) • No. 001316040 (30 Juni 2026)",
+        en: "Ministry of Law of the Republic of Indonesia (DGIP) • Reg. 001316040 (June 30, 2026)"
+      },
+      image: "assets/certificates/previews/hki-abbansa-2026.png"
+    },
+    c5: {
+      title: {
+        id: "IDCamp 2025 — AI Back-End Developer (Level Menengah)",
+        en: "IDCamp 2025 — AI Back-End Developer (Intermediate)"
+      },
+      issuer: {
+        id: "Indosat Ooredoo Hutchison & Dicoding Indonesia • IDCAMP2025/L2-BE-036 (16 Maret 2026)",
+        en: "Indosat Ooredoo Hutchison & Dicoding Indonesia • IDCAMP2025/L2-BE-036 (March 16, 2026)"
+      },
+      image: "assets/certificates/previews/idcamp-2025.png"
+    },
+    c4: {
+      title: {
+        id: "Sertifikat Penyelesaian Magang — PLN Mobile",
+        en: "Certificate of Completion — PLN Mobile Internship"
+      },
+      issuer: {
+        id: "PT Indonesia Comnets Plus (PLN Icon Plus) • 121236/STF/03/PST/2025 (12 Desember 2025)",
+        en: "PT Indonesia Comnets Plus (PLN Icon Plus) • 121236/STF/03/PST/2025 (December 12, 2025)"
+      },
+      image: "assets/certificates/previews/pkl-pln-icon-plus-2025.png"
+    },
+    c3: {
+      title: {
+        id: "Sertifikat Kompetensi — Ilmuwan Data Muda (ADS)",
+        en: "Certificate of Competence — Associate Data Scientist"
+      },
+      issuer: {
+        id: "BNSP — LSP Teknologi Digital • DMI 1565 36445 2025 (15 Agustus 2025)",
+        en: "BNSP — LSP Teknologi Digital • DMI 1565 36445 2025 (August 15, 2025)"
+      },
+      image: "assets/certificates/previews/bnsp-ads-2025.png"
+    },
+    c2: {
+      title: {
+        id: "Certificate of Completion — Search and AI",
+        en: "Certificate of Completion — Search and AI"
+      },
+      issuer: {
+        id: "Huawei Talent Online • ICT20250520024836 (20 Mei 2025)",
+        en: "Huawei Talent Online • ICT20250520024836 (May 20, 2025)"
+      },
+      image: "assets/certificates/photo.png"
+    },
+    c1: {
+      title: {
+        id: "Pendanaan Program Ormawa Membangun Negeri (POMN) 2024",
+        en: "Ormawa Membangun Negeri Program (POMN) Grant 2024"
+      },
+      issuer: {
+        id: "Ditjen Pendidikan Vokasi Kemendikbudristek RI • 885/D4/DV.01.05/2024 (20 Desember 2024)",
+        en: "Directorate General of Vocational Education, Kemendikbudristek RI • 885/D4/DV.01.05/2024 (December 20, 2024)"
+      },
+      image: "assets/certificates/previews/pomn-2024.png"
+    }
+  };
+
+  function openCertModal(cid) {
+    const data = certCatalog[cid];
+    if (!data || !projectModal || !modalContentBody) return;
+
+    currentModalType = 'cert';
+    currentModalCid = cid;
+    currentModalPid = null;
+    if (projectModalDialog) projectModalDialog.classList.add('is-cert-modal');
+
+    const titleText = localizeValue(data.title);
+    const issuerText = localizeValue(data.issuer);
+    const verifiedText = (translations[currentLang] && translations[currentLang].cert_verified_official) || 'Terverifikasi Resmi';
+    const cvBtnText = (translations[currentLang] && translations[currentLang].cert_cv_btn) || 'Unduh CV Lengkap';
+
+    const mediaHtml = data.image
+      ? `<img src="${encodeURI(data.image)}" alt="${titleText}" class="cert-modal-img" />`
+      : `<svg class="mockup-svg" viewBox="0 0 280 200" width="280" height="200" aria-hidden="true">
+           <rect x="25" y="12" width="230" height="176" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+           <rect x="40" y="28" width="200" height="144" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+           <circle cx="140" cy="60" r="18" fill="#2D4A6E" opacity="0.12"/>
+           <text x="140" y="66" font-size="18" text-anchor="middle">🎖️</text>
+           <text x="140" y="98" font-size="11" font-family="sans-serif" font-weight="700" fill="#2D4A6E" text-anchor="middle">PRATINJAU SERTIFIKAT</text>
+           <text x="140" y="116" font-size="8" font-family="sans-serif" fill="#64748B" text-anchor="middle">${titleText}</text>
+           <line x1="75" y1="142" x2="205" y2="142" stroke="#CBD5E1" stroke-width="1.5"/>
+           <text x="140" y="156" font-size="7" font-family="sans-serif" fill="#94A3B8" text-anchor="middle">Simpan file sertifikat asli di assets/certificates/</text>
+         </svg>`;
+
+    modalContentBody.innerHTML = `
+      <div class="cert-modal-header">
+        <div class="cert-modal-title-group">
+          <h3 class="cert-modal-title">${titleText}</h3>
+          <p class="cert-modal-issuer">${issuerText}</p>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeProjectModal()" aria-label="Tutup jendela sertifikat">✕</button>
+      </div>
+
+      <div class="cert-modal-showcase">
+        ${mediaHtml}
+      </div>
+
+      <div class="cert-modal-footer">
+        <span class="cert-verified-pill">${verifiedText}</span>
+        <a href="assets/CV_Humam-Asathin-Haqqani.pdf" target="_blank" rel="noopener noreferrer" download class="btn btn-accent cert-modal-cv-btn">
+          <span>${cvBtnText}</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    `;
+
+    projectModal.classList.add('active');
+    projectModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  window.openCertModal = openCertModal;
+
+  certCards.forEach(card => {
+    const cid = card.getAttribute('data-cid');
+    if (!cid) return;
+    card.addEventListener('click', () => openCertModal(cid));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openCertModal(cid);
+      }
+    });
+  });
 
   // Make the ENTIRE PROJECT CARD CLICKABLE (dipencet di bagian manapun membuka modal)
   projectCards.forEach(card => {
@@ -717,35 +1170,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==========================================================================
-     5. CONTACT FORM HANDLING WITH FEEDBACK
+     5. CONTACT FORM HANDLING WITH MAILTO & FEEDBACK
      ========================================================================== */
   if (contactForm && formAlert) {
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const name = document.getElementById('name').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const subject = document.getElementById('subject').value.trim();
-      const message = document.getElementById('message').value.trim();
+      const name = (document.getElementById('name')?.value || '').trim();
+      const email = (document.getElementById('email')?.value || '').trim();
+      const message = (document.getElementById('message')?.value || '').trim();
 
-      if (!name || !email || !subject || !message) {
+      if (!name || !email || !message) {
         showAlert(translations[currentLang].form_error_msg, 'error');
         return;
       }
 
-      // Simulation of submission feedback
-      const submitBtn = document.getElementById('form-submit-btn');
-      const originalText = submitBtn.innerHTML;
+      const subjectText = `[Portfolio] Pesan dari ${name}`;
+      const bodyText = `Nama: ${name}\nEmail: ${email}\n\nPesan:\n${message}`;
+      const mailtoUrl = `mailto:humamasathin234@gmail.com?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
 
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>Mengirim...</span>`;
+      const submitBtn = document.getElementById('form-submit-btn');
+      const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span>${currentLang === 'en' ? 'Opening email...' : 'Menyiapkan email...'}</span>`;
+      }
 
       setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
+        const mailLauncher = document.createElement('a');
+        mailLauncher.href = mailtoUrl;
+        mailLauncher.style.display = 'none';
+        document.body.appendChild(mailLauncher);
+        mailLauncher.click();
+        document.body.removeChild(mailLauncher);
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalHtml;
+        }
         contactForm.reset();
         showAlert(translations[currentLang].form_success_msg, 'success');
-      }, 700);
+      }, 350);
     });
   }
 
@@ -849,5 +1315,272 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Execute on load
   randomizeFloatingPills();
+
+
+  /* ==========================================================================
+     7. ORGANIZATIONS & ACTIVITIES DOCUMENTATION CAROUSEL
+     ========================================================================== */
+  function initActivityCarousel() {
+    const wrapper = document.getElementById('act-carousel');
+    const viewport = document.getElementById('act-carousel-viewport');
+    const track = document.getElementById('act-carousel-track');
+    const prevBtn = document.getElementById('act-prev-btn');
+    const nextBtn = document.getElementById('act-next-btn');
+    const counterEl = document.getElementById('act-counter-pill');
+    const dotsEl = document.getElementById('act-dots');
+
+    if (!wrapper || !viewport || !track) return;
+
+    const origCards = Array.from(track.querySelectorAll('.act-photo-card'));
+    const total = origCards.length;
+    if (!total) return;
+
+    const reduceMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    let currentIndex = 0;
+    let visibleCount = getVisibleCount();
+    let isTransitioning = false;
+    let transitionTimer = null;
+    let autoTimer = null;
+    let isPaused = false;
+
+    function getVisibleCount() {
+      if (window.innerWidth <= 768) return 1;
+      if (window.innerWidth <= 1024) return 2;
+      return 3;
+    }
+
+    function buildDots() {
+      if (!dotsEl) return;
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `act-dot${i === 0 ? ' active' : ''}`;
+        dot.setAttribute('aria-label', `Slide ${i + 1}`);
+        dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+        dot.addEventListener('click', () => {
+          goTo(i);
+          restartAuto();
+        });
+        dotsEl.appendChild(dot);
+      }
+    }
+
+    function syncClones() {
+      track.querySelectorAll('[data-act-clone="true"]').forEach(el => el.remove());
+      visibleCount = getVisibleCount();
+      if (total > visibleCount) {
+        for (let i = 0; i < visibleCount; i++) {
+          const clone = origCards[i].cloneNode(true);
+          clone.setAttribute('data-act-clone', 'true');
+          clone.setAttribute('aria-hidden', 'true');
+          track.appendChild(clone);
+        }
+      }
+    }
+
+    function getStepPx() {
+      const firstCard = track.querySelector('.act-photo-card');
+      if (!firstCard) return 0;
+      const styles = window.getComputedStyle(track);
+      const gap = parseFloat(styles.columnGap || styles.gap) || 20;
+      return firstCard.getBoundingClientRect().width + gap;
+    }
+
+    function applyPosition(animate) {
+      track.style.transition = animate ? '' : 'none';
+      const offset = currentIndex * getStepPx();
+      track.style.transform = `translateX(-${offset}px)`;
+      if (!animate) {
+        void track.offsetWidth;
+      }
+    }
+
+    function updateIndicators() {
+      const displayIdx = ((currentIndex % total) + total) % total;
+      if (counterEl) {
+        counterEl.textContent = `${displayIdx + 1} / ${total}`;
+      }
+      if (dotsEl) {
+        const dots = dotsEl.querySelectorAll('.act-dot');
+        dots.forEach((dot, idx) => {
+          const isActive = idx === displayIdx;
+          dot.classList.toggle('active', isActive);
+          dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+      }
+    }
+
+    function finishTransition() {
+      clearTimeout(transitionTimer);
+      isTransitioning = false;
+      if (currentIndex >= total) {
+        currentIndex = 0;
+        applyPosition(false);
+      }
+    }
+
+    function beginAnimatedMove() {
+      clearTimeout(transitionTimer);
+      isTransitioning = true;
+      applyPosition(true);
+      updateIndicators();
+      transitionTimer = setTimeout(finishTransition, 620);
+    }
+
+    function goNext() {
+      if (isTransitioning || total <= visibleCount) return;
+      currentIndex += 1;
+      beginAnimatedMove();
+    }
+
+    function goPrev() {
+      if (isTransitioning || total <= visibleCount) return;
+      if (currentIndex <= 0) {
+        currentIndex = total;
+        applyPosition(false);
+      }
+      currentIndex -= 1;
+      beginAnimatedMove();
+    }
+
+    function goTo(targetIdx) {
+      if (isTransitioning || targetIdx < 0 || targetIdx >= total) return;
+      currentIndex = targetIdx;
+      beginAnimatedMove();
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      if (reduceMotionQuery && reduceMotionQuery.matches) return;
+      if (total <= visibleCount) return;
+      autoTimer = setInterval(() => {
+        const modalOpen = projectModal && projectModal.classList.contains('active');
+        if (!isPaused && !document.hidden && !modalOpen) {
+          goNext();
+        }
+      }, 3200);
+    }
+
+    function restartAuto() {
+      startAuto();
+    }
+
+    track.addEventListener('transitionend', (e) => {
+      if (e.target === track && e.propertyName === 'transform') {
+        finishTransition();
+      }
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        goPrev();
+        restartAuto();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        goNext();
+        restartAuto();
+      });
+    }
+
+    // Touch swipe support on mobile/tablet
+    let touchStartX = 0;
+    viewport.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      isPaused = true;
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) goNext();
+        else goPrev();
+        restartAuto();
+      }
+      isPaused = false;
+    }, { passive: true });
+
+    wrapper.addEventListener('mouseenter', () => { isPaused = true; });
+    wrapper.addEventListener('mouseleave', () => { isPaused = false; });
+    wrapper.addEventListener('focusin', () => { isPaused = true; });
+    wrapper.addEventListener('focusout', () => { isPaused = false; });
+
+    function openActivityCardModal(card) {
+      const img = card ? card.querySelector('.act-photo-img') : null;
+      if (!img || !projectModal || !modalContentBody) return;
+
+      const badgeText = card.querySelector('.act-photo-badge')?.textContent?.trim() || 'Dokumentasi';
+      const titleKey = card.getAttribute('data-title-key');
+      const titleText = (titleKey && translations[currentLang] && translations[currentLang][titleKey])
+        || img.getAttribute('alt')
+        || badgeText;
+
+      currentModalType = 'activity';
+      currentModalPid = null;
+      currentModalCid = null;
+      if (projectModalDialog) projectModalDialog.classList.add('is-cert-modal');
+
+      modalContentBody.innerHTML = `
+        <div class="cert-modal-header">
+          <div class="cert-modal-title-group">
+            <h3 class="cert-modal-title">${titleText}</h3>
+            <p class="cert-modal-issuer">${badgeText}</p>
+          </div>
+          <button type="button" class="modal-close-btn" onclick="closeProjectModal()" aria-label="Tutup pratinjau foto">✕</button>
+        </div>
+        <div class="cert-modal-showcase">
+          <img src="${img.getAttribute('src')}" alt="${titleText}" class="cert-modal-img" />
+        </div>
+      `;
+
+      projectModal.classList.add('active');
+      projectModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Lightbox click & keyboard preview for cards containing real photos
+    track.addEventListener('click', (e) => {
+      const card = e.target.closest('.act-photo-card');
+      if (card) openActivityCardModal(card);
+    });
+
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.act-photo-card.has-photo');
+        if (card) {
+          e.preventDefault();
+          openActivityCardModal(card);
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      const nextVisible = getVisibleCount();
+      if (nextVisible !== visibleCount) {
+        syncClones();
+        if (currentIndex >= total) currentIndex = 0;
+        startAuto();
+      }
+      applyPosition(false);
+    });
+
+    buildDots();
+    syncClones();
+    updateIndicators();
+    applyPosition(false);
+    startAuto();
+  }
+
+  initActivityCarousel();
 
 });
