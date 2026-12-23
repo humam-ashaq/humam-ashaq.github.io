@@ -18,7 +18,7 @@ const translations = {
     nav_cv: "Unduh CV",
 
     // Hero Section
-    hero_status: "Backend Developer Intern @ Telkom • Class of 2026",
+    hero_status: "Halo, saya Humam",
     hero_cohort: "Class of 2026",
     hero_greeting: "Halo, saya Humam",
     hero_role: "Sarjana Terapan Teknik Informatika",
@@ -38,7 +38,7 @@ const translations = {
     about_tag: "Mengenal Lebih Dekat",
     about_title: "Tentang Saya",
     about_lead: "Lulusan Sarjana Terapan Teknik Informatika yang berfokus pada Backend Engineering, Mobile Development, Data Science, dan Kecerdasan Buatan (AI).",
-    about_p1: "Saya adalah lulusan baru <strong>Sarjana Terapan Teknik Informatika (S.Tr.Kom.)</strong> dari <strong>Universitas Harkat Negeri Tegal</strong> yang saat ini aktif menjalani program magang sebagai <strong>Backend Developer Intern</strong> di <strong>PT Telkom Indonesia (Telkom DDP)</strong> melalui MagangHub Kemnaker.",
+    about_p1: "Saya adalah <strong>Humam Asathin Haqqani</strong>, lulusan <strong>Sarjana Terapan Teknik Informatika</strong> dari <strong>Universitas Harkat Negeri Tegal</strong> dengan antusiasme tinggi di dunia Teknologi Informasi, khususnya <strong>Backend Development</strong> dan <strong>Software Engineering</strong>.",
     about_p2: "Perpaduan latar belakang akademis dan beragam pengalaman <em>freelance</em> di ranah teknis maupun operasional membekali saya dalam menangani proyek kompleks, mengasah kemampuan pemrograman yang kuat, serta menyelesaikan masalah secara fleksibel.",
     about_badge_loc: "Tegal, Jawa Tengah",
     about_badge_univ: "Universitas Harkat Negeri",
@@ -111,14 +111,6 @@ const translations = {
     // Experience Section
     exp_title: "Pengalaman &amp; Pencapaian",
     exp_lead: "Perjalanan pengalaman kerja, akademik, kepemimpinan organisasi, serta pencapaian yang diraih.",
-    exp10_period: "Desember 2026 – Sekarang",
-    exp10_status: "Sedang Berjalan",
-    exp10_role: "Backend Developer Intern",
-    exp10_org: "PT Telkom Indonesia — Telkom DDP (Kebayoran Baru)",
-    exp10_meta: "Program MagangHub Kemnaker (Batch 3B) · Jakarta Selatan",
-    exp10_b1: "Terlibat dalam pengembangan dan pemeliharaan layanan backend serta integrasi API bersama tim rekayasa perangkat lunak di unit Telkom DDP.",
-    exp10_b2: "Berkolaborasi dalam alur pengembangan tim, mulai dari perancangan logika layanan, pengelolaan basis data, hingga pengujian fungsionalitas sistem.",
-
     exp9_period: "2026",
     exp9_role: "Tugas Akhir / Skripsi - App \"ABBANSA E-School\"",
     exp9_org: "Universitas Harkat Negeri",
@@ -139,13 +131,10 @@ const translations = {
     exp6_org: "Nikahan Project Tegal (NPT) Wedding Planner & Organizer",
     exp6_desc: "Mengelola administrasi klien, penjadwalan, dan pemrosesan data operasional wedding organizer, sekaligus bertugas di lapangan sebagai crew serta asisten pengantin pria guna mengoordinasikan logistik dan kelancaran acara berskala besar.",
 
-    exp5_period: "Agustus 2025 – Januari 2026",
-    exp5_role: "Backend Developer Intern",
-    exp5_org: "PT PLN Icon Plus",
-    exp5_meta: "Squad 5 — Sub Bidang Manajemen Bisnis dan Produk",
-    exp5_b1: "Mengembangkan layanan backend untuk fitur event dan banner pada aplikasi PLN Mobile.",
-    exp5_b2: "Membangun layanan backend BNI Leaderboard menggunakan Java (Vert.x) dan PostgreSQL.",
-    exp5_b3: "Merancang dan membangun backend TicketOps (sistem manajemen proyek berbasis gamifikasi) menggunakan Go (Gin), PostgreSQL, Docker, dan Cloudflare Tunnel.",
+    exp5_period: "2025",
+    exp5_role: "Backend Developer Intern - PT PLN ICON PLUS",
+    exp5_org: "Kerja Praktik Industri (KPI) - PT PLN ICON PLUS",
+    exp5_desc: "Membangun layanan REST API backend berkinerja tinggi untuk modul event nasional BNI Leaderboard pada Super-App PLN Mobile (Java Vert.x, PostgreSQL) serta sistem manajemen tugas TicketOps berbasis gamifikasi (Go Gin, PostgreSQL, Docker).",
 
     exp4_period: "2024",
     exp4_role: "Sekretaris Umum Himpunan Mahasiswa TI",
@@ -270,7 +259,7 @@ const translations = {
     nav_cv: "Download CV",
 
     // Hero Section
-    hero_status: "Backend Developer Intern @ Telkom • Class of 2026",
+    hero_status: "Hello, I'm Humam",
     hero_cohort: "Class of 2026",
     hero_greeting: "Hello, I'm Humam",
     hero_role: "Applied Bachelor of Informatics Engineering",
@@ -290,7 +279,7 @@ const translations = {
     about_tag: "Get To Know Me",
     about_title: "About Me",
     about_lead: "Fresh Graduate in Applied Bachelor of Informatics Engineering with a strong focus on Backend Engineering, Mobile Development, Data Science, and Artificial Intelligence (AI).",
-    about_p1: "I am a recent graduate with a <strong>Bachelor of Applied Computer Science (S.Tr.Kom.)</strong> in Informatics Engineering from <strong>Universitas Harkat Negeri Tegal</strong>, currently working as a <strong>Backend Developer Intern</strong> at <strong>PT Telkom Indonesia (Telkom DDP)</strong> through the MagangHub Kemnaker program.",
+    about_p1: "I am <strong>Humam Asathin Haqqani</strong>, an <strong>Applied Bachelor of Informatics Engineering</strong> graduate from <strong>Universitas Harkat Negeri Tegal</strong> with a high enthusiasm for Information Technology, particularly <strong>Backend Development</strong> and <strong>Software Engineering</strong>.",
     about_p2: "The combination of an academic foundation and diverse freelance experience across technical and operational domains equips me to handle complex projects, sharpen strong programming capabilities, and solve problems flexibly.",
     about_badge_loc: "Tegal, Central Java, Indonesia",
     about_badge_univ: "Universitas Harkat Negeri",
@@ -363,14 +352,6 @@ const translations = {
     // Experience Section
     exp_title: "Experience & Achievement",
     exp_lead: "Career work, academic milestones, organizational leadership, and key achievements.",
-    exp10_period: "December 2026 – Present",
-    exp10_status: "Active",
-    exp10_role: "Backend Developer Intern",
-    exp10_org: "PT Telkom Indonesia — Telkom DDP (Kebayoran Baru)",
-    exp10_meta: "MagangHub Kemnaker Program (Batch 3B) · South Jakarta",
-    exp10_b1: "Contribute to backend service development and API integration alongside the engineering team within Telkom DDP.",
-    exp10_b2: "Collaborate throughout the team's development workflow, covering service logic implementation, database management, and functional testing.",
-
     exp9_period: "2026",
     exp9_role: "Final Thesis - App \"ABBANSA E-School\"",
     exp9_org: "Universitas Harkat Negeri",
@@ -391,13 +372,10 @@ const translations = {
     exp6_org: "Nikahan Project Tegal (NPT) Wedding Planner & Organizer",
     exp6_desc: "Managed client administration, scheduling, and data processing for wedding organizer operations while serving on-site as field crew and groom assistant to coordinate logistics and seamless large-scale event execution.",
 
-    exp5_period: "August 2025 – January 2026",
-    exp5_role: "Backend Developer Intern",
-    exp5_org: "PT PLN Icon Plus",
-    exp5_meta: "Squad 5 — Business and Product Management Sub-Division",
-    exp5_b1: "Developed backend services for the event and banner features of the PLN Mobile application.",
-    exp5_b2: "Built the BNI Leaderboard backend service using Java (Vert.x) and PostgreSQL.",
-    exp5_b3: "Designed and built the TicketOps backend (a gamified project management system) using Go (Gin), PostgreSQL, Docker, and Cloudflare Tunnel.",
+    exp5_period: "2025",
+    exp5_role: "Backend Developer Intern - PT PLN ICON PLUS",
+    exp5_org: "Industrial Internship (KPI) - PT PLN ICON PLUS",
+    exp5_desc: "Built high-performance backend REST APIs for the nationwide BNI Leaderboard event module in the PLN Mobile Super-App (Java Vert.x, PostgreSQL) alongside the gamified TicketOps task management system (Go Gin, PostgreSQL, Docker).",
 
     exp4_period: "2024",
     exp4_role: "General Secretary, Informatics Student Association (Himpunan Mahasiswa TI)",
